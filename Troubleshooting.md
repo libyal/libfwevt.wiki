@@ -40,6 +40,7 @@ mingw-get install gettext=18.3.1-1
 ## Run-time errors
 ### Microsoft Visual Studio
 On Windows if an executable built with Visual Studio will not run and shows you an error dialog that a certain function is not implemented:
+
 * check that you've installed the Visual Studio run-time DLLs for the version of Visual Studio;
 * check if WINVER is set correctly;
 * check if your version of Visual Studio is compatible with your version of Windows, e.g. a Visual Studio 2008 created binary will not run on Windows 2000.
@@ -52,4 +53,11 @@ The procedure entry point DecodePointer could not be located in the dynamic link
 ```
 
 You are likely trying to run an executable created by Visual Studio 2010 or later on a version of Windows that is no longer supported. 
+
+## Format or behavioral errors
+### Verbose and debug output
+libfwevt comes with a build feature named "verbose and debug output".
+This enables the library to output a lot of format debug information when enabled.
+
+Also see: [Building](https://github.com/libyal/libfwevt/wiki/Building)
 
