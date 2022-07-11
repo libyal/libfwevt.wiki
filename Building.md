@@ -14,6 +14,7 @@ Or directly packaged with different package managers:
 * [Using Debian package tools (DEB)](Building#using-debian-package-tools-deb)
 * [Using RedHat package tools (RPM)](Building#using-redhat-package-tools-rpm)
 * [Using macOS pkgbuild](Building#using-macos-pkgbuild)
+* [Using setup.py](Building#using-setuppy)
 
 # Getting the source
 ## Source distribution package
@@ -33,6 +34,7 @@ libfwevt-<version>
 ```
 
 ## Git
+
 **Note that the git repository holds the development version of the source code.**
 
 **If you are not developing it is recommended that you download a source distribution package instead.**
@@ -58,12 +60,21 @@ cd libfwevt/
 The source from the git repository will not work without synchronizing the library dependencies "./synclibs.sh" and having the autotools generate the necessary files "./autogen.sh".
 
 ### Debian/Ubuntu
+
 On Debian based Linux distributions such as Ubuntu install the following packages:
 ```
 sudo apt install git autoconf automake autopoint libtool pkg-config
 ```
 
+### Fedora
+
+On Fedora based Linux distributions install the following packages:
+```
+sudo dnf install git autoconf automake gettext-devel libtool pkg-config
+```
+
 ### macOS
+
 On macOS the XCode command line tools no longer provide the autotools you can obtain them e.g. via [MacPorts](https://www.macports.org/).
 Install the following packages:
 ```
@@ -71,6 +82,7 @@ sudo port install git autoconf automake gettext libtool pkgconfig
 ```
 
 ### Microsoft Visual Studio
+
 Since Microsoft Visual Studio does not come with a Unix shell or equivalent you'll need to use the Windows PowerShell scripts instead:
 ```
 git clone https://github.com/libyal/libfwevt.git
@@ -123,6 +135,19 @@ To make a static library add --enable-shared=no to configure, .e.g:
 ./configure --enable-shared=no
 ```
 
+## Python-bindings
+To compile the Python-bindings you'll need the Python development files.
+
+Make sure that on:
+
+* a Linux machine, you have python3-dev (Debian-based) or python3-devel (RedHat-based) installed.
+* a macOS machine, XCode if you're using a different Python source tree see macOS notes below.
+
+Adding --enable-python when running ./configure will enable the Python-bindings to be build.
+```
+./configure --enable-python
+```
+
 ## Cygwin
 If you want to use Cygwin to build libfwevt make sure to have the following packages installed:
 
@@ -130,7 +155,8 @@ If you want to use Cygwin to build libfwevt make sure to have the following pack
 * automake
 * binutils
 * gcc-core
-* gettext
+* gcc-g++
+* gettext-devel
 * libiconv
 * libtool
 * make
@@ -152,6 +178,25 @@ To be able to use the DLL on other systems than the build system you'll also nee
 ## macOS
 ### libtoolize
 If you find that libtoolize is missing use glibtoolize instead.
+
+### Python-bindings
+macOS comes with multiple platform specific build Python versions. If you install a different version of Python on macOS make sure that when building and running the Python-bindings you're using the correct version otherwise it will likely result in one of the following errors:
+```
+Fatal Python error: Interpreter not initialized (version mismatch?)
+```
+
+```
+Fatal Python error: PyThreadState_Get: no current thread
+```
+
+To build against a specific version you can tell configure where to look:
+```
+CFLAGS=-I/Library/Frameworks/Python.framework/Versions/2.7/include/ \
+LDFLAGS=-L/Library/Frameworks/Python.framework/Versions/2.7/lib/ \
+./configure --enable-python --with-pyprefix
+```
+
+Adding --with-pyprefix tells configure to use Python to determine where to install the Python-bindings.
 
 ## Sun Solaris
 To build libfwevt on Sun Solaris make sure that /usr/ccs/bin and /usr/sfw/bin are defined in the PATH environment variable.
@@ -214,49 +259,6 @@ To install libfwevt and tools in the MinGW build tree use:
 sudo make install
 ```
 
-## Using MSYS-MinGW
-MSYS-MinGW provides means to run configure on Windows.
-
-### Installing MSYS-MinGW
-Download mingw-get from http://www.mingw.org/ 
-
-Install mingw-get, you'll only need the command line interface.
-
-More information can be found [here](http://www.mingw.org/wiki/InstallationHOWTOforMinGW).
-
-Start a command prompt and change into the MinGW binaries directory:
-```
-cmd.exe
-cd C:\mingw\bin\
-```
-
-To install the required MinGW and MSYS packages run:
-```
-mingw-get install binutils mingw-runtime w32api libgmp libmpc libiconv pthreads gettext libz gcc-core mingw32-make msys
-```
-
-### Building with MSYS-MinGW
-Start the MSYS shell:
-```
-C:\MinGW\msys\1.0\msys.bat
-```
-
-Make sure the MinGW directory is mounted, otherwise run the following command to mount:
-```
-mkdir /mingw
-mount C:\\MinGW /mingw
-```
-
-**Note: make sure to use the the double \\ and that /mingw has no trailing /**
-
-To build use:
-```
-tar xfv libfwevt-experimental-<version>.tar.gz
-cd libfwevt-<version>/
-CPPFLAGS=-DWINVER=0x0501 ./configure --prefix=/mingw
-make
-```
-
 ## Using the DLL
 Make sure you use define LIBFWEVT_DLL_IMPORT before including <libfwevt.h>.
 
@@ -301,6 +303,20 @@ Add the following definitions:
 #define HAVE_VERBOSE_OUTPUT     1
 #define HAVE_DEBUG_OUTPUT       1
 ```
+
+## Python-bindings
+To compile the pyfwevt Python-bindings you'll need the Python development files which are part of the Python.org windows installer package.
+
+The Microsoft Visual Studio files are configured to look in:
+```
+C:\Python2.7\
+```
+
+If you want to have the Python development files in a different location you'll have to change the pyfwevt Microsoft Visual Studio settings.
+
+Note that the VSDebug build of the Python-bindings will fail since the Python development files do not come with python2.7_d.lib.
+
+If you do not intend to build the Python-bindings you can safely ignore build errors regarding: pyfwevt.
 
 ## Building
 Open the file:
@@ -391,7 +407,7 @@ This will create a subdirectory named vs2010 which contains the Visual Studio
 
 To build libfwevt using the Debian package tools make sure you have the following packages installed:
 ```
-sudo apt install build-essential debhelper fakeroot autotools-dev 
+sudo apt install build-essential debhelper fakeroot autotools-dev python-dev python-setuptools python3-dev python3-setuptools
 ```
 
 If you downloaded the source using git make sure to run ./configure at least once to generate the dpkg packaging files.
@@ -406,6 +422,8 @@ This will create the following files in the parent directory:
 ```
 libfwevt_<version>-1_<arch>.deb
 libfwevt-dev_<version>-1_<arch>.deb
+libfwevt-python_<version>-1_<arch>.deb
+libfwevt-python3_<version>-1_<arch>.deb
 ```
 
 To install, e.g. the library:
@@ -427,7 +445,7 @@ This means dpkg-buildpackage cannot find the source distribution package. Make s
 # Using RedHat package tools (RPM)
 To build libfwevt using the RedHat package tools make sure you have the following packages installed:
 ```
-dnf install rpm-build 
+dnf install rpm-build python-devel python3-devel
 ```
 
 To build:
@@ -440,6 +458,8 @@ This will create the following files in the rpmbuild directory:
 ```
 ~/rpmbuild/RPMS/<arch>/libfwevt-<version>-1.<arch>.rpm
 ~/rpmbuild/RPMS/<arch>/libfwevt-devel-<version>-1.<arch>.rpm
+~/rpmbuild/RPMS/<arch>/libfwevt-python-<version>-1.<arch>.rpm
+~/rpmbuild/RPMS/<arch>/libfwevt-python3-<version>-1.<arch>.rpm
 ~/rpmbuild/SRPMS/libfwevt-<version>-1.src.rpm
 ```
 
@@ -455,7 +475,7 @@ The following instructions show how to build libfwevt.pkg and libfwevt.dmg from 
 
 First build libfwevt:
 ```
-./configure --prefix=/usr/local
+./configure --prefix=/usr/local --enable-python --with-pyprefix
 make
 ```
 
@@ -469,7 +489,7 @@ make install DESTDIR=$PWD/tmp
 This will make sure that library paths in the dylib file is set correctly for distribution.
 This is not the case when you use:
 ```
-./configure --prefix=$PWD/tmp
+./configure --prefix=$PWD/tmp --enable-python --with-pyprefix
 ```
 
 You can check the library paths in the dylib by running:
@@ -496,5 +516,18 @@ pkgbuild --root $PWD/tmp --identifier com.github.libyal.libfwevt --version <vers
 To create a distributable disk image:
 ```
 hdiutil create ../libfwevt-<version>.dmg -srcfolder ../libfwevt-<version>.pkg -fs HFS+
+```
+
+# Using setup.py
+setup.py can be used to create a Python-binding only build.
+
+```
+python setup.py build
+sudo python setup.py install
+```
+
+For more details see:
+```
+python setup.py --help
 ```
 
